@@ -30,43 +30,125 @@ jobs:
           mkdir -p assets/data assets/audio
           flutter create --platforms=android .
 
-      - name: Enable Core Library Desugaring for Android
+      - name: Patch Android desugaring & Flutter 3.50 compatibility
         run: |
           python3 - << 'EOF'
-          import os
+          import os, re
 
+          # 1) Enable Core Library Desugaring
           kts_path = "android/app/build.gradle.kts"
           groovy_path = "android/app/build.gradle"
-
           if os.path.exists(kts_path):
               with open(kts_path, "r", encoding="utf-8") as f:
                   content = f.read()
               if "isCoreLibraryDesugaringEnabled" not in content:
-                  content = content.replace(
-                      "compileOptions {",
-                      "compileOptions {\n        isCoreLibraryDesugaringEnabled = true",
-                      1,
-                  )
+                  content = content.replace("compileOptions {", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true", 1)
               if "desugar_jdk_libs" not in content:
                   content += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
               with open(kts_path, "w", encoding="utf-8") as f:
                   f.write(content)
-              print("Patched build.gradle.kts successfully.")
-
           elif os.path.exists(groovy_path):
               with open(groovy_path, "r", encoding="utf-8") as f:
                   content = f.read()
               if "coreLibraryDesugaringEnabled" not in content:
-                  content = content.replace(
-                      "compileOptions {",
-                      "compileOptions {\n        coreLibraryDesugaringEnabled true",
-                      1,
-                  )
+                  content = content.replace("compileOptions {", "compileOptions {\n        coreLibraryDesugaringEnabled true", 1)
               if "desugar_jdk_libs" not in content:
                   content += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n}\n"
               with open(groovy_path, "w", encoding="utf-8") as f:
                   f.write(content)
-              print("Patched build.gradle successfully.")
+
+          # 2) Fix TextTheme mismatch in sakeenah_theme.dart (Flutter 3.50 + google_fonts 9)
+          theme_path = "lib/core/theme/sakeenah_theme.dart"
+          with open(theme_path, "w", encoding="utf-8") as f:
+              f.write('''import 'package:flutter/material.dart';
+          import 'package:google_fonts/google_fonts.dart';
+          import 'prayer_period.dart';
+          import 'sakeenah_palette.dart';
+
+          class SakeenahTheme {
+            static ThemeData buildForPeriod(PrayerPeriod period) {
+              final palette = SakeenahPalette.forPeriod(period);
+              final brightness = period.isDark ? Brightness.dark : Brightness.light;
+              final baseTextTheme = brightness == Brightness.dark
+                  ? ThemeData.dark().textTheme
+                  : ThemeData.light().textTheme;
+
+              final colorScheme = ColorScheme(
+                brightness: brightness,
+                primary: palette.primary,
+                onPrimary: Colors.white,
+                secondary: palette.accent,
+                onSecondary: Colors.white,
+                error: const Color(0xFFB85450),
+                onError: Colors.white,
+                surface: palette.surface,
+                onSurface: palette.textPrimary,
+              );
+
+              return ThemeData(
+                useMaterial3: true,
+                brightness: brightness,
+                colorScheme: colorScheme,
+                fontFamily: GoogleFonts.ibmPlexSansArabic().fontFamily,
+                scaffoldBackgroundColor: palette.background,
+                extensions: [palette],
+                textTheme: baseTextTheme.apply(
+                  bodyColor: palette.textPrimary,
+                  displayColor: palette.textPrimary,
+                ),
+                appBarTheme: AppBarTheme(
+                  backgroundColor: palette.background,
+                  surfaceTintColor: Colors.transparent,
+                  elevation: 0,
+                  centerTitle: true,
+                  foregroundColor: palette.textPrimary,
+                  titleTextStyle: TextStyle(
+                    fontFamily: GoogleFonts.ibmPlexSansArabic().fontFamily,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w600,
+                    color: palette.textPrimary,
+                  ),
+                ),
+                cardTheme: CardThemeData(
+                  color: palette.surface,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                    side: BorderSide(color: palette.border, width: 1),
+                  ),
+                ),
+                dividerTheme: DividerThemeData(
+                  color: palette.border,
+                  thickness: 1,
+                ),
+              );
+            }
+
+            static TextStyle quranTextStyle({
+              required double fontSize,
+              required Color color,
+              double height = 2.05,
+            }) {
+              return TextStyle(
+                fontFamily: GoogleFonts.amiri().fontFamily,
+                fontSize: fontSize,
+                height: height,
+                color: color,
+                fontWeight: FontWeight.w400,
+              );
+            }
+          }
+          '''.replace("\n          ", "\n"))
+
+          # 3) Remove deprecated uiLocalNotificationDateInterpretation in flutter_local_notifications 19+
+          adhan_path = "lib/features/notifications/data/adhan_scheduler_service.dart"
+          if os.path.exists(adhan_path):
+              with open(adhan_path, "r", encoding="utf-8") as f:
+                  ac = f.read()
+              ac = re.sub(r"\s*uiLocalNotificationDateInterpretation:[^\n]*,\n?", "\n", ac)
+              with open(adhan_path, "w", encoding="utf-8") as f:
+                  f.write(ac)
+          print("All patches applied successfully.")
           EOF
 
       - name: Install dependencies
