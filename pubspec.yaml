@@ -1,0 +1,48 @@
+name: sakeenah
+description: تطبيق إسلامي روحاني هادئ (Offline-First) مبني بمعمارية Feature-First Clean Architecture.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.2.1
+
+  drift: ^2.36.0
+  sqlite3_flutter_libs: ^0.5.32
+  path_provider: ^2.1.5
+  path: ^1.9.1
+  shared_preferences: ^2.5.6
+
+  adhan: ^2.0.0+1
+  geolocator: ^14.2.0
+  flutter_compass: ^0.8.1
+
+  flutter_local_notifications: ^19.0.0
+  timezone: ^0.10.0
+  workmanager: ^0.6.0
+  just_audio: ^0.9.46
+  audio_service: ^0.18.17
+  home_widget: ^0.7.0
+  google_fonts: ^9.0.0
+  intl: ^0.20.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  drift_dev: ^2.36.0
+  build_runner: ^2.4.15
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/data/
+    - assets/audio/

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/sakeenah_widget_bg"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="16dp">
+    <TextView android:id="@+id/tv_city" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="سكينة" android:textColor="#D5EDE6" android:textSize="11sp" />
+    <TextView android:id="@+id/tv_next_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="الصلاة القادمة" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" />
+    <TextView android:id="@+id/tv_countdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="00:00:00" android:textColor="#F8E9C8" android:textSize="26sp" android:textStyle="bold" />
+    <TextView android:id="@+id/tv_next_time" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="--:--" android:textColor="#FFFFFF" android:textSize="12sp" />
+    <TextView android:id="@+id/tv_daily_ayah" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ" android:textColor="#E2F2EC" android:textSize="11sp" />
+</LinearLayout>
