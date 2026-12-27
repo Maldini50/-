@@ -30,6 +30,45 @@ jobs:
           mkdir -p assets/data assets/audio
           flutter create --platforms=android .
 
+      - name: Enable Core Library Desugaring for Android
+        run: |
+          python3 - << 'EOF'
+          import os
+
+          kts_path = "android/app/build.gradle.kts"
+          groovy_path = "android/app/build.gradle"
+
+          if os.path.exists(kts_path):
+              with open(kts_path, "r", encoding="utf-8") as f:
+                  content = f.read()
+              if "isCoreLibraryDesugaringEnabled" not in content:
+                  content = content.replace(
+                      "compileOptions {",
+                      "compileOptions {\n        isCoreLibraryDesugaringEnabled = true",
+                      1,
+                  )
+              if "desugar_jdk_libs" not in content:
+                  content += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+              with open(kts_path, "w", encoding="utf-8") as f:
+                  f.write(content)
+              print("Patched build.gradle.kts successfully.")
+
+          elif os.path.exists(groovy_path):
+              with open(groovy_path, "r", encoding="utf-8") as f:
+                  content = f.read()
+              if "coreLibraryDesugaringEnabled" not in content:
+                  content = content.replace(
+                      "compileOptions {",
+                      "compileOptions {\n        coreLibraryDesugaringEnabled true",
+                      1,
+                  )
+              if "desugar_jdk_libs" not in content:
+                  content += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n}\n"
+              with open(groovy_path, "w", encoding="utf-8") as f:
+                  f.write(content)
+              print("Patched build.gradle successfully.")
+          EOF
+
       - name: Install dependencies
         run: flutter pub get
 
